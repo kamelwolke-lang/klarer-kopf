@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Klarer Kopf</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0c3a2c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Klarer Kopf">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sora:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;
+--bg:#eef3ee;--panel:#fff;--ink:#10231b;--mut:#52675c;--line:#d3ddd5;
+--g:#2a7a52;--onG:#fff;--gs:#dcefe3;--acc:#d23b1f;--onA:#fff;--accs:#fde4dd;
+--s1:#0c3a2c;--s2:#2c6e54;--s3:#f0b58a;--sun:#ffe0a8;--h3:#4d8d70;--h2:#2e7153;--h1:#1c5a3f;--sh:#123f2c;
+--bark:#7a5638;--barkd:#553a25;--lf:#62bb7b;--lfd:#3b9157;--lfl:#a6e0a4;--fruit:#ff7b5c}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;
+--bg:#0b1611;--panel:#12211a;--ink:#e3ece6;--mut:#93a79b;--line:#24372d;
+--g:#5cc48d;--onG:#062016;--gs:#163426;--acc:#ff7a5e;--onA:#2a0a03;--accs:#3a1a13;
+--s1:#061510;--s2:#11382a;--s3:#6e4636;--sun:#e6b087;--h3:#1b4636;--h2:#123426;--h1:#0c281d;--sh:#06180f;
+--bark:#5a3f2a;--barkd:#3b291b;--lf:#3f9c64;--lfd:#2a7449;--lfl:#74c98f}}
+:root[data-theme=dark]{color-scheme:dark;
+--bg:#0b1611;--panel:#12211a;--ink:#e3ece6;--mut:#93a79b;--line:#24372d;
+--g:#5cc48d;--onG:#062016;--gs:#163426;--acc:#ff7a5e;--onA:#2a0a03;--accs:#3a1a13;
+--s1:#061510;--s2:#11382a;--s3:#6e4636;--sun:#e6b087;--h3:#1b4636;--h2:#123426;--h1:#0c281d;--sh:#06180f;
+--bark:#5a3f2a;--barkd:#3b291b;--lf:#3f9c64;--lfd:#2a7449;--lfl:#74c98f}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+.vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;padding-bottom:calc(78px + env(safe-area-inset-bottom,0px))}
+h1,h2,.big,.code,.timer,.stats b{font-family:Sora,Inter,system-ui,sans-serif}
+h1{font-size:clamp(30px,6vw,40px);line-height:1.08;margin:0 0 10px}
+h2{font-size:20px;line-height:1.2;margin:30px 0 10px}
+p{margin:0 0 10px}
+a{color:var(--g)}
+button,input,textarea,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+.mut{color:var(--mut)}
+.wrap{max-width:760px;margin:0 auto;padding:22px max(16px,env(safe-area-inset-left,0px)) 28px max(16px,env(safe-area-inset-left,0px))}
+
+/* hero */
+.hero{position:relative;height:clamp(320px,52vh,500px);background:var(--s1);color:#fff;overflow:hidden}
+.hero svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.count{position:absolute;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top,0px) + 22px) max(20px,env(safe-area-inset-left,0px)) 0;max-width:1240px;margin:0 auto}
+.kicker{margin:0;font:600 15px/1.2 Sora,Inter,sans-serif;color:#d8f1e2}
+.big{margin:4px 0 0;font-weight:700;font-size:clamp(68px,19vw,120px);line-height:.95;letter-spacing:-.02em;color:#fff}
+.big small{font-size:.28em;font-weight:600;letter-spacing:0;margin-left:.2em}
+.hms{margin:10px 0 0;font-weight:500;font-size:17px;font-variant-numeric:tabular-nums;color:#e8f5ec}
+.loading{position:absolute;left:20px;top:calc(env(safe-area-inset-top,0px) + 26px);margin:0;color:#e8f5ec}
+
+/* controls */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:12px 18px;border-radius:14px;border:0;font-weight:600;font-size:16px;line-height:1.2;text-decoration:none;cursor:pointer;text-align:center}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.acc{background:var(--acc);color:var(--onA)}
+.g{background:var(--g);color:var(--onG)}
+.line{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+.lnk{background:none;border:0;padding:10px 0;min-height:44px;color:var(--g);font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.row2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:10px}
+input[type=text],input[type=datetime-local],input:not([type]),textarea{width:100%;min-height:48px;padding:11px 13px;border-radius:12px;border:1.5px solid var(--line);background:var(--panel);font-size:16px}
+textarea{min-height:84px;resize:vertical}
+label.f{display:block;font-weight:600;margin:14px 0 6px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px}
+.card+.card{margin-top:12px}
+
+/* home */
+.next{margin-top:14px}
+.nx{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.nx b{font:700 20px/1.2 Sora,Inter,sans-serif}
+.bar{height:12px;border-radius:6px;background:var(--gs);overflow:hidden;margin:10px 0 8px}
+.bar i{display:block;height:100%;background:var(--g);border-radius:6px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.stats div{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 12px}
+.stats b{display:block;font-size:28px;line-height:1.05}
+.stats b small{font-size:15px;font-weight:600;margin-left:3px}
+.stats span{display:block;color:var(--mut);font-size:14px;line-height:1.3;margin-top:4px}
+.quote{margin:22px 0 0;font:600 clamp(20px,4.4vw,26px)/1.3 Sora,Inter,sans-serif;color:var(--ink)}
+.quote+p{margin-top:6px}
+.miles{display:flex;flex-wrap:wrap;gap:8px}
+.mi{display:inline-flex;flex-direction:column;padding:9px 13px;border-radius:12px;background:var(--panel);border:1px solid var(--line);color:var(--mut);font-size:14px;line-height:1.25}
+.mi b{font-weight:600;color:var(--mut)}
+.mi.on{background:var(--g);border-color:var(--g);color:var(--onG)}
+.mi.on b{color:var(--onG)}
+.mi.was{border-color:var(--g);color:var(--ink)}
+.mi.was b{color:var(--ink)}
+.reasons{list-style:none;padding:0;margin:0 0 10px}
+.reasons li{display:flex;align-items:center;gap:8px;padding:8px 6px 8px 14px;background:var(--panel);border:1px solid var(--line);border-radius:14px;margin-bottom:8px}
+.reasons li span{flex:1}
+.x{flex:none;width:44px;height:44px;border:0;border-radius:10px;background:none;color:var(--mut);font-size:22px;cursor:pointer}
+.inrow{display:flex;gap:8px}
+.inrow input{flex:1}
+.inrow .btn{flex:none}
+.help{margin-top:30px;padding-top:18px;border-top:1px solid var(--line);color:var(--mut);font-size:15px}
+
+/* sos */
+.sosTop{background:var(--s1);color:#fff;text-align:center;padding:calc(env(safe-area-inset-top,0px) + 26px) max(16px,env(safe-area-inset-left,0px)) 30px}
+.sosTop h1{color:#fff}
+.sosTop p{max-width:560px;margin:0 auto 10px;color:#dcefe4}
+.breath{position:relative;width:min(64vw,250px);aspect-ratio:1;margin:18px auto 18px;display:grid;place-items:center}
+.ring{position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(255,255,255,.25)}
+.orb{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 36% 30%,#c9f3d8,#62bb7b 52%,#25704a);transform:scale(.5);transition:transform 4s ease-in-out}
+.orb.in,.orb.hold{transform:scale(1)}
+.orb.out{transform:scale(.5)}
+.btxt{position:relative;display:flex;flex-direction:column;color:#0a2b1e;text-shadow:0 1px 0 rgba(255,255,255,.3)}
+.btxt b{font:700 22px/1.2 Sora,Inter,sans-serif}
+.sosTop .bsub{font-weight:600;color:#fff;margin-bottom:14px}
+.sosr{list-style:none;padding:0;margin:0}
+.sosr li{font:600 19px/1.35 Sora,Inter,sans-serif;padding:14px 16px;background:var(--gs);border-radius:14px;margin-bottom:8px}
+.acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.act{min-height:56px;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:var(--panel);text-align:left;cursor:pointer;font-weight:500;line-height:1.3}
+.act[aria-pressed=true]{background:var(--gs);border-color:var(--g);text-decoration:line-through;color:var(--mut)}
+.wave{text-align:center}
+.timer{font-size:56px;font-weight:700;line-height:1;margin:4px 0 10px;font-variant-numeric:tabular-nums}
+.sosEnd{margin-top:22px}
+
+/* history */
+.cal{display:grid;grid-template-rows:repeat(7,auto);grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;margin:6px 0 10px}
+.cal i{display:block;aspect-ratio:1;border-radius:4px;background:var(--line);position:relative}
+.cal i.c{background:var(--g)}
+.cal i.r{background:var(--acc)}
+.cal i.f{background:transparent}
+.cal i.t{box-shadow:0 0 0 2px var(--ink)}
+.cal i.u::after{content:"";position:absolute;left:50%;top:50%;width:34%;height:34%;transform:translate(-50%,-50%);border-radius:50%;background:var(--panel)}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mut)}
+.key span::before{content:"";display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--line)}
+.key .kc::before{background:var(--g)}.key .kr::before{background:var(--acc)}
+.bars{display:grid;gap:9px}
+.br{display:grid;grid-template-columns:minmax(0,7.5em) minmax(0,1fr) auto;align-items:center;gap:10px;font-size:15px}
+.bl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bt{display:flex;height:14px;border-radius:7px;background:var(--gs);overflow:hidden}
+.bt i{display:block;height:100%}
+.bt i.g{background:var(--g)}.bt i.r{background:var(--acc)}.bt i.m{background:var(--mut);opacity:.55}
+.br b{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rc{color:var(--acc)}.gc{color:var(--g)}
+.log{list-style:none;padding:0;margin:0}
+.log li{display:flex;gap:8px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line)}
+.log li>div{flex:1}
+.log p{margin:2px 0 0;font-size:15px}
+.log .nt{color:var(--mut)}
+.empty{color:var(--mut)}
+
+/* protection */
+.lead{font-size:17px}
+.seg{display:inline-grid;grid-template-columns:1fr 1fr;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:4px;margin:8px 0 6px}
+.seg button{min-height:44px;min-width:110px;border:0;border-radius:10px;background:none;font-weight:600;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--g);color:var(--onG)}
+.steps{list-style:none;padding:0;margin:10px 0 0;counter-reset:st}
+.steps li{counter-increment:st;margin-bottom:8px}
+.steps label{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;align-items:start;padding:14px;background:var(--panel);border:1px solid var(--line);border-radius:16px;cursor:pointer}
+.steps input{width:26px;height:26px;margin:1px 0 0;accent-color:var(--g)}
+.steps b{display:block;font-weight:600;margin-bottom:2px}
+.steps b::before{content:counter(st) ". "}
+.steps label:has(input:checked){background:var(--gs);border-color:transparent}
+.note{font-size:14px;color:var(--mut);margin-top:8px}
+.warn{background:var(--accs);border-radius:16px;padding:16px;margin-top:16px}
+.warn b{display:block;margin-bottom:4px}
+.warn p{margin:0}
+.vault p{margin-bottom:12px}
+.code{font-size:58px;font-weight:700;letter-spacing:.12em;text-align:center;margin:8px 0 14px;font-variant-numeric:tabular-nums}
+.mini{margin:0 0 14px;padding-left:22px}
+.mini li{margin-bottom:6px}
+fieldset{border:0;padding:0;margin:0 0 14px}
+legend{font-weight:600;margin-bottom:8px;padding:0}
+.dur{display:flex;flex-wrap:wrap;gap:8px}
+.dur label{position:relative}
+.dur input{position:absolute;opacity:0;inset:0;margin:0}
+.dur span{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border-radius:12px;border:1.5px solid var(--line);font-weight:600;cursor:pointer}
+.dur input:checked+span{background:var(--g);border-color:var(--g);color:var(--onG)}
+.dur input:focus-visible+span{outline:3px solid var(--g);outline-offset:2px}
+.chk{display:flex;gap:10px;align-items:flex-start;margin:0 0 14px;cursor:pointer}
+.chk input{width:24px;height:24px;flex:none;margin:1px 0 0;accent-color:var(--g)}
+.vbtns{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center}
+.lock{display:flex;gap:16px;align-items:center;margin-bottom:12px}
+.lock svg{flex:none;width:64px;height:64px}
+.lock b{display:block;font:700 20px/1.25 Sora,Inter,sans-serif}
+details{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:0 16px;margin-bottom:10px}
+summary{min-height:52px;display:flex;align-items:center;font-weight:600;cursor:pointer}
+details[open]{padding-bottom:14px}
+details ul{padding-left:20px;margin:0}
+details li{margin-bottom:8px}
+code{font-size:15px;background:var(--gs);padding:2px 6px;border-radius:6px;overflow-wrap:anywhere}
+
+/* dialogs, toast, tabs */
+dialog{border:0;border-radius:22px;padding:22px;width:calc(100% - 28px);max-width:520px;background:var(--panel);color:var(--ink);max-height:calc(100% - 40px);overflow:auto}
+dialog::backdrop{background:rgba(4,14,10,.55)}
+dialog h2{margin-top:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:8px 14px;border-radius:22px;border:1.5px solid var(--line);background:none;cursor:pointer;font-weight:500}
+.chip[aria-pressed=true]{background:var(--g);border-color:var(--g);color:var(--onG)}
+.dbtn{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;flex-wrap:wrap}
+.err{color:var(--acc);font-weight:600;margin:8px 0 0;min-height:0}
+input[type=range]{width:100%;height:44px;accent-color:var(--g)}
+.lvl{display:flex;justify-content:space-between;font-size:14px;color:var(--mut)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(88px + env(safe-area-inset-bottom,0px));width:min(560px,calc(100% - 24px));display:flex;gap:10px;align-items:center;background:var(--ink);color:var(--bg);padding:12px 12px 12px 16px;border-radius:16px;z-index:20;box-shadow:0 8px 30px rgba(0,0,0,.25)}
+.toast span{flex:1}
+.toast button{flex:none;min-height:44px;padding:0 14px;border:0;border-radius:10px;background:var(--g);color:var(--onG);font-weight:600;cursor:pointer}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--panel);border-top:1px solid var(--line);padding:6px max(6px,env(safe-area-inset-left,0px)) calc(6px + env(safe-area-inset-bottom,0px))}
+.tabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:56px;border-radius:12px;color:var(--mut);text-decoration:none;font-size:13px;font-weight:600}
+.tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tabs a[aria-current=page]{color:var(--g);background:var(--gs)}
+.tabs a[data-v=sos]{color:var(--acc)}
+.tabs a[data-v=sos][aria-current=page]{background:var(--accs)}
+@media (min-width:700px){.acts{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:380px){.row2{grid-template-columns:minmax(0,1fr)}.stats b{font-size:24px}}
+@media (prefers-reduced-motion:reduce){.orb{transition:none;transform:scale(.85)!important}}
+</style>
+</head>
+<body>
+<main>
+<!-- HEUTE -->
+<section id="v-heute" class="view">
+  <div class="hero">
+    <svg id="scene" viewBox="0 0 400 300" preserveAspectRatio="xMidYMax meet" aria-hidden="true"></svg>
+    <p class="loading" id="loading">Lade deine Daten …</p>
+    <div class="count" id="count" hidden>
+      <p class="kicker" id="stage">Samenkorn</p>
+      <p class="big"><span id="days">0</span><small id="dlab">Tage</small></p>
+      <p class="hms" id="hms">0 Std 00 Min 00 Sek</p>
+    </div>
+  </div>
+  <div class="wrap">
+    <form class="card" id="onb" hidden>
+      <h2 style="margin-top:0">Wann war dein letztes Mal?</h2>
+      <p class="mut">Ab diesem Zeitpunkt zählt dein Zähler und dein Baum wächst. Du kannst ihn später ändern.</p>
+      <label class="f" for="onbAt">Datum und Uhrzeit</label>
+      <input type="datetime-local" id="onbAt">
+      <p class="err" id="onbErr"></p>
+      <button class="btn g" id="onbGo" style="margin-top:10px">Zähler starten</button>
+    </form>
+    <div id="home" hidden>
+      <div class="row2">
+        <a href="#sos" class="btn acc">Ich habe gerade Drang</a>
+        <button class="btn line" id="bRel" type="button">Rückfall eintragen</button>
+      </div>
+      <div class="card next">
+        <div class="nx"><span class="mut">Nächstes Ziel</span><b id="nextLab">1 Tag</b></div>
+        <div class="bar"><i id="nextBar" style="width:0%"></i></div>
+        <p class="mut" id="nextLeft" style="margin:0">noch 1 T</p>
+      </div>
+      <div class="stats">
+        <div><b id="stBest">0</b><span>Rekord</span></div>
+        <div><b id="stUrge">0</b><span>Mal widerstanden</span></div>
+        <div><b id="stRel">0</b><span>Rückfälle in 30 Tagen</span></div>
+      </div>
+      <p class="quote" id="quote"></p>
+      <p class="mut">Gedanke für heute</p>
+      <h2>Meilensteine</h2>
+      <div class="miles" id="miles"></div>
+    </div>
+    <h2>Meine Gründe</h2>
+    <p class="mut">Warum machst du das? Diese Sätze zeigt dir die SOS-Seite, wenn es schwer wird.</p>
+    <ul class="reasons" id="reasons"></ul>
+    <form class="inrow" id="fReason">
+      <input type="text" id="reasonIn" maxlength="140" placeholder="z. B. Ich will morgens wach und klar sein" aria-label="Neuer Grund">
+      <button class="btn g">Hinzufügen</button>
+    </form>
+    <p><button class="lnk" id="bSince" type="button">Startzeitpunkt ändern</button></p>
+    <div class="help">
+      <p id="store">Deine Einträge werden nur auf diesem Gerät gespeichert, nicht im Internet.</p>
+      <p>Wichtig: Öffne die App immer über das Symbol auf dem Home-Bildschirm. Dort bleiben deine Daten dauerhaft. Löschst du das Symbol oder die Website-Daten in Safari, sind auch die Einträge weg. Mach deshalb ab und zu eine Sicherung unter „Verlauf".</p>
+      <p style="margin:0">Kommst du allein nicht weiter? Eine Suchtberatungsstelle, dein Hausarzt oder eine Therapeutin können helfen – vertraulich. Das ist kein Versagen, sondern ein kluger Schritt.</p>
+    </div>
+  </div>
+</section>
+
+<!-- SOS -->
+<section id="v-sos" class="view" hidden>
+  <div class="sosTop">
+    <h1>Erst mal atmen.</h1>
+    <p>Ein Drang kommt wie eine Welle: Er steigt, erreicht einen Höhepunkt und ebbt wieder ab. Du musst nichts tun, außer nicht mitzuschwimmen.</p>
+    <div class="breath"><div class="ring"></div><div class="orb" id="orb"></div><div class="btxt"><b id="bPhase">Bereit?</b></div></div>
+    <p class="bsub" id="bSub">8 Atemzüge, etwa 1½ Minuten</p>
+    <button class="btn g" id="bBreath" type="button">Atemübung starten</button>
+  </div>
+  <div class="wrap">
+    <h2 style="margin-top:6px">Deine Gründe</h2>
+    <ul class="sosr" id="sosReasons"></ul>
+    <h2>Sofort tun</h2>
+    <p class="mut">Tipp an, was du gemacht hast. Der Körper geht vor, der Kopf kommt nach.</p>
+    <div class="acts" id="acts">
+      <button type="button" class="act" aria-pressed="false">Handy weglegen und aufstehen</button>
+      <button type="button" class="act" aria-pressed="false">Raum wechseln, Licht an</button>
+      <button type="button" class="act" aria-pressed="false">Kaltes Wasser ins Gesicht</button>
+      <button type="button" class="act" aria-pressed="false">20 Kniebeugen oder Liegestütze</button>
+      <button type="button" class="act" aria-pressed="false">Raus an die frische Luft</button>
+      <button type="button" class="act" aria-pressed="false">Jemandem schreiben oder anrufen</button>
+      <button type="button" class="act" aria-pressed="false">Duschen</button>
+      <button type="button" class="act" aria-pressed="false">Etwas trinken oder essen</button>
+    </div>
+    <h2>Welle abwarten</h2>
+    <div class="card wave">
+      <p class="timer" id="wTime">15:00</p>
+      <p class="mut" id="wMsg">Starte den Timer und mach in der Zeit etwas anderes. Oft ist die Welle danach schon deutlich kleiner.</p>
+      <button class="btn g" id="bWave" type="button">15-Minuten-Timer starten</button>
+    </div>
+    <div class="row2 sosEnd">
+      <button class="btn g" id="bWon" type="button">Ich habe widerstanden</button>
+      <button class="btn line" id="bRel2" type="button">Rückfall eintragen</button>
+    </div>
+  </div>
+</section>
+
+<!-- VERLAUF -->
+<section id="v-verlauf" class="view" hidden>
+  <div class="wrap" style="padding-top:calc(env(safe-area-inset-top,0px) + 26px)">
+    <h1>Verlauf</h1>
+    <div class="card">
+      <h2 style="margin-top:0">Die letzten 13 Wochen</h2>
+      <p class="mut" style="font-size:15px">Jede Spalte ist eine Woche, oben steht der Montag.</p>
+      <div class="cal" id="cal"></div>
+      <div class="key"><span class="kc">durchgehalten</span><span class="kr">Rückfall</span><span>Punkt: Drang widerstanden</span></div>
+    </div>
+    <h2>Deine Serien</h2>
+    <div class="bars" id="streaks"></div>
+    <h2>Auslöser</h2>
+    <p class="mut" style="font-size:15px"><span class="rc">Rot: Rückfälle</span> · <span class="gc">Grün: widerstanden</span></p>
+    <div class="bars" id="trig"></div>
+    <h2>Tageszeit</h2>
+    <div class="bars" id="tod"></div>
+    <h2>Einträge</h2>
+    <ul class="log" id="log"></ul>
+    <h2>Sicherung</h2>
+    <div class="card">
+      <p>Deine Daten liegen nur auf diesem Gerät. Mit einer Sicherung schützt du sie vor Verlust und kannst sie vom iPhone aufs iPad übertragen. Der Tresor-Code ist nicht enthalten.</p>
+      <div class="vbtns">
+        <button class="btn g" id="bSave" type="button">Sicherung speichern</button>
+        <button class="btn line" id="bCopy" type="button">Als Text kopieren</button>
+        <button class="btn line" id="bLoad" type="button">Sicherung laden</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SCHUTZ -->
+<section id="v-schutz" class="view" hidden>
+  <div class="wrap" style="padding-top:calc(env(safe-area-inset-top,0px) + 26px)">
+    <h1>Sperre einrichten</h1>
+    <p class="lead">Eine App kann man löschen oder austricksen, auch diese hier. Darum sperrst du Websites für Erwachsene direkt im System, mit der Bildschirmzeit von iPhone und iPad. Mit einem Code, den du nicht kennst, kannst du die Sperre nicht mehr selbst ausschalten.</p>
+    <div class="seg" role="group" aria-label="Gerät"><button type="button" id="devI" aria-pressed="true">iPhone</button><button type="button" id="devP" aria-pressed="false">iPad</button></div>
+    <p class="mut" id="prog">iPhone: 0 von 8 Schritten erledigt</p>
+    <ol class="steps" id="steps">
+      <li><label><input type="checkbox" data-s="s1"><span><b>Bildschirmzeit einschalten</b>Einstellungen › Bildschirmzeit › „App- &amp; Website-Aktivität" aktivieren. Fragt iOS nach dem Gerät: „Das ist mein iPhone" bzw. „mein iPad".</span></label></li>
+      <li><label><input type="checkbox" data-s="s2"><span><b>Beschränkungen aktivieren</b>Bildschirmzeit › „Beschränkungen" (je nach Version „Inhalt &amp; Datenschutz") › Schalter oben einschalten.</span></label></li>
+      <li><label><input type="checkbox" data-s="s3"><span><b>Websites für Erwachsene sperren</b>Darin › „App Store, Medien, Web und Spiele" › „Webinhalte" › „Websites für Erwachsene beschränken". Das gilt für Safari und auch für andere Browser-Apps.</span></label></li>
+      <li><label><input type="checkbox" data-s="s4"><span><b>Eigene Problem-Seiten ergänzen</b>Auf derselben Seite unter „Nie erlauben" › „Website hinzufügen". Apples Filter erwischt viel, aber nicht alles. Was durchrutscht oder dich triggert, kommt hierher.</span></label></li>
+      <li><label><input type="checkbox" data-s="s5"><span><b>Apps ab 18 ausblenden</b>Beschränkungen › „App Store, Medien, Web und Spiele" › „Apps" › eine Altersstufe unter 18+ wählen. Apps mit Freigabe ab 18 verschwinden dann vom Home-Bildschirm und lassen sich nicht laden.</span></label></li>
+      <li><label><input type="checkbox" data-s="s6"><span><b>Nachts eine Auszeit (empfohlen)</b>Bildschirmzeit › „Auszeit" › „Geplant", z. B. 23 bis 7 Uhr. Nachts im Bett ist für viele der häufigste Auslöser.</span></label></li>
+      <li><label><input type="checkbox" data-s="s7"><span><b>Einen Code setzen, den du nicht kennst</b>Bildschirmzeit › „Bildschirmzeit-Code verwenden" (bzw. „Bildschirmzeit-Einstellungen sperren"). Am besten tippt eine Vertrauensperson den Code ein, ohne dass du zusiehst, oder du nimmst den Code-Tresor unten. Fragt iOS nach deinem Apple Account zur Wiederherstellung, tippe auf „Abbrechen". Sonst kannst du den Code jederzeit mit deinem Passwort zurücksetzen.</span></label></li>
+      <li><label><input type="checkbox" data-s="s8"><span><b>Testen</b>Versuche, unter „Beschränkungen" etwas auszuschalten. iOS muss jetzt nach dem Code fragen.</span></label></li>
+    </ol>
+    <p class="note">Die Bezeichnungen können je nach iOS-Version leicht abweichen. Richte die Schritte auf iPhone und iPad jeweils einzeln ein.</p>
+    <div class="warn"><b>Wichtig, bevor du den Code setzt</b><p>Ohne den Code kannst du die Bildschirmzeit nicht mehr ändern. Geht er komplett verloren, lässt sich die Sperre nur noch durch Zurücksetzen des Geräts entfernen. Gib deshalb einer Vertrauensperson eine Kopie, zum Beispiel auf einem Zettel im verschlossenen Umschlag.</p></div>
+
+    <h2>Code-Tresor</h2>
+    <div class="card vault">
+      <p>So musst du den Code nicht selbst kennen: Die App erzeugt einen Zufallscode, du gibst ihn als Bildschirmzeit-Code ein, dann verschließt die App ihn für die Zeit, die du wählst. Bis dahin zeigt sie ihn dir nicht mehr, auch nicht, wenn du darum bittest.</p>
+      <div id="vNone"><button class="btn g" id="vMake" type="button">Zufallscode erzeugen</button></div>
+      <div id="vGen" hidden>
+        <p class="code" id="vCode" aria-label="Dein Code">0000</p>
+        <ol class="mini">
+          <li>Einstellungen › Bildschirmzeit › „Bildschirmzeit-Code verwenden".</li>
+          <li>Diesen Code zweimal eingeben, auf dem iPhone und auf dem iPad.</li>
+          <li>Bei der Frage nach dem Apple Account auf „Abbrechen" tippen.</li>
+          <li>Code auf einen Zettel schreiben, in einen Umschlag stecken und einer Vertrauensperson geben.</li>
+        </ol>
+        <fieldset><legend>Verschließen für</legend>
+          <div class="dur">
+            <label><input type="radio" name="vDur" value="7"><span>7 Tage</span></label>
+            <label><input type="radio" name="vDur" value="30" checked><span>30 Tage</span></label>
+            <label><input type="radio" name="vDur" value="90"><span>90 Tage</span></label>
+            <label><input type="radio" name="vDur" value="365"><span>1 Jahr</span></label>
+          </div>
+        </fieldset>
+        <label class="chk"><input type="checkbox" id="vDone"><span>Ich habe den Code als Bildschirmzeit-Code eingegeben und eine Kopie weggegeben.</span></label>
+        <div class="vbtns">
+          <button class="btn acc" id="vLock" type="button" disabled>Tresor verschließen</button>
+          <button class="lnk" id="vNew" type="button">Anderen Code erzeugen</button>
+        </div>
+        <p class="note">Einen anderen Code nur erzeugen, solange du diesen noch nirgends eingegeben hast.</p>
+      </div>
+      <div id="vLocked" hidden>
+        <div class="lock">
+          <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M20 28v-8a12 12 0 0 1 24 0v8" fill="none" stroke="var(--g)" stroke-width="6" stroke-linecap="round"/><rect x="12" y="27" width="40" height="31" rx="7" fill="var(--g)"/><rect x="12" y="27" width="20" height="31" rx="7" fill="var(--lfl)" opacity=".35"/><circle cx="32" cy="40" r="4.5" fill="var(--panel)"/><rect x="30" y="41" width="4" height="9" rx="2" fill="var(--panel)"/></svg>
+          <div><b id="vUntil">Verschlossen</b><span class="mut" id="vLeft"></span></div>
+        </div>
+        <p class="mut">Im Notfall hat deine Vertrauensperson die Kopie. Der Code liegt nur auf diesem Gerät und steht aus gutem Grund nicht in der Sicherung. Löschst du die App, ist er hier weg.</p>
+        <button class="btn line" id="vMore" type="button">Um 30 Tage verlängern</button>
+      </div>
+      <div id="vOpen" hidden>
+        <p><b>Der Tresor ist wieder offen.</b> Du kannst den Code jetzt ansehen, ihn behalten oder einen neuen Zeitraum beginnen.</p>
+        <p class="code" id="vCode2" hidden></p>
+        <div class="vbtns">
+          <button class="btn g" id="vShow" type="button">Code anzeigen</button>
+          <button class="btn line" id="vAgain" type="button">Wieder verschließen</button>
+          <button class="lnk" id="vClear" type="button">Tresor leeren</button>
+        </div>
+      </div>
+    </div>
+
+    <h2>Noch mehr Schutz</h2>
+    <details>
+      <summary>Weitere Ideen für iPhone und iPad</summary>
+      <ul>
+        <li><b>App-Limits:</b> Bildschirmzeit › „App-Limits" › „Limit hinzufügen", z. B. 30 Minuten am Tag für Apps, in denen du oft hängen bleibst.</li>
+        <li><b>DNS-Filter als zweite Schicht:</b> Dienste wie „1.1.1.1 for Families" von Cloudflare oder NextDNS filtern zusätzlich in allen Apps. Sie lassen sich aber leichter abschalten als die Bildschirmzeit.</li>
+        <li><b>Handy nachts raus:</b> Lade es außerhalb des Schlafzimmers. Das hilft oft mehr als jeder Filter.</li>
+      </ul>
+    </details>
+    <details>
+      <summary>Du hast ein Android-Handy?</summary>
+      <p>Android lässt sich nicht so fest verriegeln wie iOS. Am wirksamsten ist ein Filter für das ganze Handy: Einstellungen › Netzwerk &amp; Internet (bei Samsung: Verbindungen › Weitere Verbindungseinstellungen) › „Privates DNS" › Hostname <code>family.cloudflare-dns.com</code>. Das filtert Erwachsenen-Seiten in allen Apps.</p>
+      <p style="margin:0">Abschalten kannst du das selbst aber jederzeit. Für eine echte Sperre brauchst du eine Filter-App, deren Passwort eine Vertrauensperson festlegt.</p>
+    </details>
+  </div>
+</section>
+</main>
+
+<nav class="tabs" aria-label="Bereiche">
+  <a href="#heute" data-v="heute"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-8"/><path d="M12 13c0-5 3-8 8-8 0 5-3 8-8 8z"/><path d="M12 15c0-4-2.5-6.5-7-6.5 0 4 2.5 6.5 7 6.5z"/></svg><span>Heute</span></a>
+  <a href="#sos" data-v="sos"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/><path d="M5.6 5.6l3.9 3.9M14.5 14.5l3.9 3.9M18.4 5.6l-3.9 3.9M9.5 14.5l-3.9 3.9"/></svg><span>SOS</span></a>
+  <a href="#verlauf" data-v="verlauf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6"/></svg><span>Verlauf</span></a>
+  <a href="#schutz" data-v="schutz"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.4 8.2-8 9-4.6-.8-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg><span>Sperre</span></a>
+</nav>
+
+<dialog id="dRel">
+  <form id="fRel">
+    <h2>Rückfall eintragen</h2>
+    <p class="mut">Kein Drama. Ehrlich eintragen ist der wichtigste Schritt, denn daraus lernst du, was dich auslöst.</p>
+    <label class="f" for="relAt">Wann?</label>
+    <input type="datetime-local" id="relAt">
+    <p class="f" style="margin-top:14px;font-weight:600">Was war los?</p>
+    <div class="chips" id="relTrig"></div>
+    <label class="f" for="relNote">Notiz (optional)</label>
+    <textarea id="relNote" maxlength="500" placeholder="Was hat dazu geführt? Was hilft nächstes Mal?"></textarea>
+    <p class="err" id="relErr"></p>
+    <div class="dbtn"><button type="button" class="btn line" data-close>Abbrechen</button><button class="btn acc">Eintragen</button></div>
+  </form>
+</dialog>
+
+<dialog id="dUrge">
+  <form id="fUrge">
+    <h2>Stark. Du hast widerstanden.</h2>
+    <p class="mut">Trag kurz ein, wie es war. So siehst du später, wann es schwer wird.</p>
+    <label class="f" for="urgeLvl">Wie stark war der Drang? <span id="urgeOut">3</span> von 5</label>
+    <input type="range" id="urgeLvl" min="1" max="5" step="1" value="3">
+    <div class="lvl"><span>leicht</span><span>sehr stark</span></div>
+    <p class="f" style="margin-top:14px;font-weight:600">Auslöser</p>
+    <div class="chips" id="urgeTrig"></div>
+    <label class="f" for="urgeNote">Notiz (optional)</label>
+    <textarea id="urgeNote" maxlength="500" placeholder="Was hat geholfen?"></textarea>
+    <div class="dbtn"><button type="button" class="btn line" data-close>Abbrechen</button><button class="btn g">Speichern</button></div>
+  </form>
+</dialog>
+
+<dialog id="dSince">
+  <form id="fSince">
+    <h2>Startzeitpunkt ändern</h2>
+    <p class="mut">Wann war dein letztes Mal, bevor du angefangen hast mitzuzählen?</p>
+    <label class="f" for="sinceAt">Datum und Uhrzeit</label>
+    <input type="datetime-local" id="sinceAt">
+    <p class="err" id="sinceErr"></p>
+    <div class="dbtn"><button type="button" class="btn line" data-close>Abbrechen</button><button class="btn g">Speichern</button></div>
+  </form>
+</dialog>
+
+<dialog id="dVault">
+  <h2>Tresor wirklich verschließen?</h2>
+  <p id="dVaultTxt"></p>
+  <p class="mut">Das lässt sich in der App nicht rückgängig machen. Hast du eine Kopie bei einer Vertrauensperson?</p>
+  <div class="dbtn"><button type="button" class="btn line" data-close>Abbrechen</button><button type="button" class="btn acc" id="vLockGo">Verschließen</button></div>
+</dialog>
+
+<dialog id="dImport">
+  <form id="fImport">
+    <h2>Sicherung laden</h2>
+    <p class="mut">Wähle eine Sicherungsdatei oder füge den kopierten Text ein. Das ersetzt alle Einträge auf diesem Gerät. Dein Tresor bleibt, wie er ist.</p>
+    <label class="btn line" for="impFile">Datei wählen</label>
+    <input type="file" id="impFile" class="vh" accept=".json,application/json,text/plain">
+    <label class="f" for="impText">Oder Text einfügen</label>
+    <textarea id="impText"></textarea>
+    <p class="err" id="impErr"></p>
+    <div class="dbtn"><button type="button" class="btn line" data-close>Abbrechen</button><button class="btn g">Laden</button></div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" hidden><span id="toastMsg"></span><button type="button" id="toastUndo" hidden>Rückgängig</button></div>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const DAY=864e5,HR=36e5,MIN=6e4;
+const TRIG=['Langeweile','Stress','Einsamkeit','Müdigkeit','Im Bett','Social Media','Allein zu Hause','Alkohol','Frust','Sonstiges'];
+const MILES=[1,3,7,14,30,60,90,180,365,500,730,1000];
+const MLAB={1:'1 Tag',3:'3 Tage',7:'1 Woche',14:'2 Wochen',30:'1 Monat',60:'2 Monate',90:'90 Tage',180:'6 Monate',365:'1 Jahr',500:'500 Tage',730:'2 Jahre',1000:'1000 Tage'};
+const STAGES=[[365,'Mächtiger Baum'],[180,'Blühender Baum'],[90,'Kräftiger Baum'],[30,'Baum'],[14,'Junger Baum'],[7,'Setzling'],[3,'Spross'],[1,'Keimling'],[0,'Samenkorn']];
+const QUOTES=['Jeder Tag, an dem du dich neu entscheidest, zählt. Heute auch.','Der Drang ist eine Welle. Du musst sie nicht stoppen, nur nicht mitschwimmen.','Nein sagen ist ein Muskel. Mit jedem Mal wird er stärker.','Ein Rückfall löscht nicht, was du schon gelernt hast.','Langeweile, Stress, Müdigkeit: Wer den Auslöser erkennt, hat die Wahl.','Nicht perfekt, sondern ehrlich. Eintragen und weitermachen.','Wofür willst du die Zeit und Energie stattdessen nutzen?','In fünfzehn Minuten fühlt sich das schon anders an.','Handy weg, aufstehen, Raum wechseln. Der Kopf kommt nach.','Du bist nicht dein Drang. Du bist die Person, die ihn bemerkt.','Kleine Siege sind echte Siege.','Nur heute. Um morgen kümmerst du dich morgen.'];
+const CL=[[0,0,40],[-34,10,31],[34,8,31],[-18,-26,30],[20,-28,30],[0,-46,27],[-52,-4,24],[52,-6,24],[-38,-36,22],[40,-38,22],[-14,20,26],[16,22,24]];
+const LSK='klarerKopf.v1',WK='klarerKopf.wave';
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+
+let M=blank(),L=[],mode='load',ready=false,mainRef=null,logCol=null,mainExists=false,wq=Promise.resolve(),dev='iphone',reveal=false,sceneKey='',wEnd=0;
+try{wEnd=+localStorage.getItem(WK)||0}catch(e){}
+
+function blank(){return{since:null,reasons:[],checks:{},vault:null}}
+function setM(o){o=o&&typeof o==='object'?o:{};M={since:typeof o.since==='number'?o.since:null,reasons:Array.isArray(o.reasons)?o.reasons.filter(x=>typeof x==='string'):[],checks:o.checks&&typeof o.checks==='object'?o.checks:{},vault:o.vault&&typeof o.vault==='object'&&typeof o.vault.code==='string'?o.vault:null}}
+function lsLoad(){try{const o=JSON.parse(localStorage.getItem(LSK)||'null');return o&&typeof o==='object'?o:null}catch(e){return null}}
+function lsSave(){if(mode!=='local')return;try{localStorage.setItem(LSK,JSON.stringify({M,L}))}catch(e){}}
+function failed(e){const c=e&&e.code;toast(c==='quota_exceeded'?'Der Speicher ist voll. Lösche alte Einträge.':'Konnte nicht speichern. Bitte versuch es nochmal.')}
+
+function notReady(){if(ready)return false;toast('Einen Moment, deine Daten laden noch.');return true}
+function saveMain(f){
+  if(notReady())return;
+  Object.assign(M,f);render();
+  if(mode==='local'){lsSave();return}
+  if(mode!=='db')return;
+  const ex=mainExists;mainExists=true;
+  const body=JSON.parse(JSON.stringify(ex?f:M));
+  wq=wq.then(()=>ex?mainRef.update(body):mainRef.set(body)).catch(failed);
+}
+function newId(){return 'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function addEntry(e){
+  if(notReady())return;
+  e.id=e.id||newId();
+  L=L.filter(x=>x.id!==e.id).concat(e);render();
+  if(mode==='local'){lsSave();return}
+  if(mode==='db'){const body=Object.assign({},e);delete body.id;logCol.doc(e.id).set(body).catch(failed)}
+}
+function delEntry(id){
+  const e=L.find(x=>x.id===id);if(!e)return;
+  L=L.filter(x=>x.id!==id);render();
+  if(mode==='local')lsSave();else if(mode==='db')logCol.doc(id).delete().catch(failed);
+  toast('Eintrag gelöscht.',()=>addEntry(e));
+}
+
+/* calculations */
+function rels(){return L.filter(e=>e.type==='r'&&typeof e.at==='number').sort((a,b)=>a.at-b.at)}
+function points(){if(M.since==null)return[];const s=M.since;return[s].concat(rels().map(e=>e.at).filter(t=>t>s))}
+function curStart(){const p=points();return p.length?p[p.length-1]:Date.now()}
+function streakList(now){const p=points();return p.map((t,i)=>({from:t,to:i+1<p.length?p[i+1]:now,live:i+1===p.length}))}
+function dur(ms){ms=Math.max(0,ms);const d=Math.floor(ms/DAY),h=Math.floor(ms%DAY/HR),m=Math.floor(ms%HR/MIN);if(d)return d+' T '+h+' Std';if(h)return h+' Std '+m+' Min';return Math.max(1,m)+' Min'}
+function short(ms){ms=Math.max(0,ms);const d=Math.floor(ms/DAY);if(d>=1)return[d,d===1?'Tag':'Tage'];const h=Math.floor(ms/HR);if(h>=1)return[h,'Std'];return[Math.floor(ms/MIN),'Min']}
+const fD=t=>new Date(t).toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'short'});
+const fDT=t=>new Date(t).toLocaleString('de-DE',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+const fLong=t=>new Date(t).toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+function toInput(t){const d=new Date(t);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+pad(d.getHours())+':'+pad(d.getMinutes())}
+function fromInput(v){const m=/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(v||'');return m?new Date(+m[1],m[2]-1,+m[3],+m[4],+m[5]).getTime():NaN}
+function dayKey(t){const d=new Date(t);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
+function stage(d){for(const[m,n]of STAGES)if(d>=m)return n;return'Samenkorn'}
+
+/* scene */
+function scene(d){
+  const p=Math.min(1,Math.log1p(d)/Math.log1p(365)),X=285,G=256,sunY=224-84*p;
+  let s='<defs><linearGradient id="sky" gradientUnits="userSpaceOnUse" x1="0" y1="-120" x2="0" y2="236"><stop offset="0" style="stop-color:var(--s1)"/><stop offset=".68" style="stop-color:var(--s2)"/><stop offset="1" style="stop-color:var(--s3)"/></linearGradient></defs>'+
+  '<rect x="-1200" y="-800" width="2800" height="1400" fill="url(#sky)"/>'+
+  `<circle cx="118" cy="${sunY}" r="46" style="fill:var(--sun)" opacity=".22"/><circle cx="118" cy="${sunY}" r="28" style="fill:var(--sun)"/>`+
+  '<path d="M-1200 218 C-500 214 -120 212 0 210 C60 200 120 192 180 200 S300 214 400 202 S760 204 1600 212 V700 H-1200Z" style="fill:var(--h3)"/>'+
+  '<circle cx="34" cy="205" r="7" style="fill:var(--h2)"/><circle cx="48" cy="203" r="9" style="fill:var(--h2)"/><circle cx="372" cy="200" r="8" style="fill:var(--h2)"/>'+
+  '<path d="M-1200 242 C-400 238 -100 238 0 236 C90 220 180 226 250 236 S360 230 400 232 S900 240 1600 242 V700 H-1200Z" style="fill:var(--h2)"/>'+
+  '<path d="M-1200 268 C-300 264 -40 264 40 262 C150 250 310 246 430 258 S900 266 1600 268 V700 H-1200Z" style="fill:var(--h1)"/>';
+  if(d<1){
+    const k=.55+.45*d,h=26*k;
+    return s+`<ellipse cx="${X+6}" cy="${G+1}" rx="20" ry="4" style="fill:var(--sh)" opacity=".7"/><ellipse cx="${X}" cy="${G}" rx="11" ry="4" style="fill:var(--barkd)"/>`+
+    `<path d="M${X} ${G} q-3 ${-h/2} 0 ${-h}" fill="none" style="stroke:var(--lfd)" stroke-width="3" stroke-linecap="round"/>`+
+    `<ellipse cx="${X-8*k}" cy="${G-h}" rx="${9*k}" ry="${4.5*k}" transform="rotate(-25 ${X-8*k} ${G-h})" style="fill:var(--lf)"/>`+
+    `<ellipse cx="${X+8*k}" cy="${G-h-2}" rx="${10*k}" ry="${5*k}" transform="rotate(20 ${X+8*k} ${G-h-2})" style="fill:var(--lfl)"/>`;
+  }
+  const H=36+130*p,sc=.38+.62*p,wb=3+9*p,wt=1.5+3.5*p,n=Math.min(CL.length,1+Math.round(p*11)),cy=G-H;
+  s+=`<ellipse cx="${X+22*sc}" cy="${G+2}" rx="${30+40*sc}" ry="${4+3*sc}" style="fill:var(--sh)" opacity=".75"/>`;
+  s+=`<path d="M${X-wb} ${G} C${X-wb*.5} ${G-H*.45} ${X-wt} ${G-H*.7} ${X-wt} ${cy+6} L${X+wt} ${cy+6} C${X+wt} ${G-H*.7} ${X+wb*.5} ${G-H*.45} ${X+wb} ${G}Z" style="fill:var(--bark)"/>`;
+  s+=`<path d="M${X} ${G} L${X} ${cy+6} L${X+wt} ${cy+6} C${X+wt} ${G-H*.7} ${X+wb*.5} ${G-H*.45} ${X+wb} ${G}Z" style="fill:var(--barkd)"/>`;
+  if(p>.3)s+=`<path d="M${X} ${G-H*.55} q${-14*sc} ${-10*sc} ${-30*sc} ${-30*sc} M${X} ${G-H*.65} q${14*sc} ${-8*sc} ${32*sc} ${-28*sc}" fill="none" style="stroke:var(--bark)" stroke-width="${1.5+3*p}" stroke-linecap="round"/>`;
+  const cs=CL.slice(0,n).map(([dx,dy,r])=>[X+dx*sc,cy+dy*sc,r*sc]);
+  cs.slice().sort((a,b)=>b[1]-a[1]).forEach(([x,y,r])=>{s+=`<circle cx="${x}" cy="${y}" r="${r}" style="fill:var(--lfd)"/><circle cx="${x-r*.13}" cy="${y-r*.13}" r="${r*.84}" style="fill:var(--lf)"/><circle cx="${x-r*.36}" cy="${y-r*.4}" r="${r*.3}" style="fill:var(--lfl)"/>`});
+  if(d>=30){const f=Math.min(n+4,1+Math.floor((d-30)/30));for(let i=0;i<f;i++){const[x,y,r]=cs[i%n],a=i*2.4;s+=`<circle cx="${x+Math.cos(a)*r*.55}" cy="${y+Math.sin(a)*r*.5+r*.15}" r="${2.2+1.8*sc}" style="fill:var(--fruit)"/>`}}
+  return s;
+}
+
+/* render */
+function render(){const now=Date.now();renderHome(now);renderSos();renderHist(now);renderProt(now);tick()}
+function renderHome(now){
+  const has=ready&&M.since!=null;
+  $('loading').hidden=ready;
+  $('count').hidden=!ready;
+  $('onb').hidden=!(ready&&M.since==null);
+  $('home').hidden=!has;
+  const d=has?Math.max(0,(now-curStart())/DAY):0;
+  const key=d<1?'h'+Math.floor(d*24):'d'+Math.floor(d);
+  if(key!==sceneKey){sceneKey=key;$('scene').innerHTML=scene(d)}
+  $('reasons').innerHTML=M.reasons.map((r,i)=>`<li><span>${esc(r)}</span><button type="button" class="x" data-i="${i}" aria-label="Grund löschen">×</button></li>`).join('');
+  if(!has)return;
+  const sl=streakList(now),best=Math.max(...sl.map(x=>x.to-x.from)),bs=short(best);
+  $('stBest').innerHTML=`${bs[0]}<small>${bs[1]}</small>`;
+  $('stUrge').textContent=L.filter(e=>e.type==='u').length;
+  $('stRel').textContent=rels().filter(e=>e.at>now-30*DAY&&e.at>M.since).length;
+  const di=Math.floor((now-new Date(new Date(now).getFullYear(),0,0))/DAY);
+  $('quote').textContent=QUOTES[di%QUOTES.length];
+  const cd=d,bd=best/DAY;
+  $('miles').innerHTML=MILES.slice(0,9).map(m=>{const c=cd>=m?'on':bd>=m?'was':'';return`<span class="mi ${c}"><b>${MLAB[m]}</b>${c==='on'?'erreicht':c==='was'?'schon mal geschafft':'noch offen'}</span>`}).join('');
+}
+function renderSos(){
+  $('sosReasons').innerHTML=M.reasons.length?M.reasons.map(r=>`<li>${esc(r)}</li>`).join(''):'<li style="background:none;padding:0;font:inherit;color:var(--mut)">Noch keine Gründe eingetragen. Schreib auf der Seite <a href="#heute">Heute</a> auf, warum du das machst. Genau in diesem Moment helfen sie.</li>';
+}
+function bars(rows){
+  const mx=Math.max(1,...rows.map(x=>x[1]+x[2]));
+  return rows.map(([l,r,u])=>`<div class="br"><span class="bl">${esc(l)}</span><span class="bt">${r?`<i class="r" style="width:${r/mx*100}%"></i>`:''}${u?`<i class="g" style="width:${u/mx*100}%"></i>`:''}</span><b><span class="rc">${r}</span> · <span class="gc">${u}</span></b></div>`).join('');
+}
+function renderHist(now){
+  // calendar
+  const today=new Date(now);today.setHours(0,0,0,0);
+  const t0=today.getTime(),dow=(today.getDay()+6)%7;
+  const start=new Date(today);start.setDate(start.getDate()-dow-84);
+  const rk=new Set(rels().map(e=>dayKey(e.at)));
+  if(M.since!=null)rk.add(dayKey(M.since));
+  const uk=new Set(L.filter(e=>e.type==='u').map(e=>dayKey(e.at)));
+  const s0=M.since!=null?new Date(M.since).setHours(0,0,0,0):Infinity;
+  let h='';
+  for(let i=0;i<91;i++){
+    const d=new Date(start);d.setDate(start.getDate()+i);const t=d.getTime(),k=dayKey(t);
+    let c='n',lab='keine Daten';
+    if(t>t0){c='f';lab=''}else if(rk.has(k)){c='r';lab='Rückfall'}else if(t>s0){c='c';lab='durchgehalten'}
+    h+=`<i class="${c}${t===t0?' t':''}${uk.has(k)&&c!=='f'?' u':''}" title="${esc(fD(t))}${lab?': '+lab:''}"></i>`;
+  }
+  $('cal').innerHTML=h;
+  // streaks
+  const sl=streakList(now).slice(-8).reverse(),mx=Math.max(1,...sl.map(s=>s.to-s.from));
+  $('streaks').innerHTML=sl.length?sl.map(s=>{const[n,u]=short(s.to-s.from);return`<div class="br"><span class="bl">${s.live?'Jetzt':esc(fD(s.from))}</span><span class="bt"><i class="${s.live?'g':'m'}" style="width:${Math.max(2,(s.to-s.from)/mx*100)}%"></i></span><b>${n} ${u}</b></div>`}).join(''):'<p class="empty">Noch keine Serien.</p>';
+  // triggers
+  const tm={};L.forEach(e=>{if(!e.trig)return;const k=String(e.trig);tm[k]=tm[k]||[k,0,0];tm[k][e.type==='r'?1:2]++});
+  const tr=Object.values(tm).sort((a,b)=>b[1]+b[2]-a[1]-a[2]);
+  $('trig').innerHTML=tr.length?bars(tr):'<p class="empty">Sobald du Einträge mit Auslöser machst, siehst du hier, was dich am häufigsten triggert.</p>';
+  // time of day
+  const tod=[['Morgens',0,0],['Mittags',0,0],['Abends',0,0],['Nachts',0,0]];
+  L.forEach(e=>{if(typeof e.at!=='number')return;const hr=new Date(e.at).getHours();const b=hr>=5&&hr<11?0:hr>=11&&hr<17?1:hr>=17&&hr<22?2:3;tod[b][e.type==='r'?1:2]++});
+  $('tod').innerHTML=L.length?bars(tod):'<p class="empty">Noch keine Einträge.</p>';
+  // log
+  const items=L.slice().sort((a,b)=>b.at-a.at).slice(0,150);
+  $('log').innerHTML=items.length?items.map(e=>{const meta=[e.trig,e.type==='u'&&e.lvl?'Stärke '+e.lvl+' von 5':''].filter(Boolean).map(esc).join(' · ');return`<li><div><b class="${e.type==='r'?'rc':'gc'}">${e.type==='r'?'Rückfall':'Widerstanden'}</b> <span class="mut">${esc(fDT(e.at))}</span>${meta?`<p>${meta}</p>`:''}${e.note?`<p class="nt">${esc(e.note)}</p>`:''}</div><button type="button" class="x" data-del="${esc(e.id)}" aria-label="Eintrag löschen">×</button></li>`}).join(''):'<li class="empty">Noch keine Einträge. Wenn du einen Drang überstehst oder einen Rückfall hast, trag es ein.</li>';
+}
+function vstate(now){const v=M.vault;return!v?'none':!v.until?'gen':v.until>now?'locked':'open'}
+function renderProt(now){
+  const c=(M.checks&&M.checks[dev])||{};let n=0;
+  document.querySelectorAll('#steps input[data-s]').forEach(x=>{x.checked=!!c[x.dataset.s];if(x.checked)n++});
+  $('prog').textContent=(dev==='iphone'?'iPhone':'iPad')+': '+n+' von 8 Schritten erledigt';
+  $('devI').setAttribute('aria-pressed',dev==='iphone');$('devP').setAttribute('aria-pressed',dev==='ipad');
+  const st=vstate(now);
+  [['vNone','none'],['vGen','gen'],['vLocked','locked'],['vOpen','open']].forEach(([id,s])=>$(id).hidden=st!==s);
+  if(st==='gen')$('vCode').textContent=M.vault.code;
+  if(st==='locked')$('vUntil').textContent='Verschlossen bis '+fLong(M.vault.until);
+  if(st!=='open')reveal=false;
+  if(st==='open'){$('vCode2').textContent=M.vault.code;$('vCode2').hidden=!reveal;$('vShow').hidden=reveal}
+}
+function tick(){
+  const now=Date.now();
+  if(ready&&M.since!=null){
+    const ms=Math.max(0,now-curStart()),d=Math.floor(ms/DAY);
+    $('days').textContent=d;$('dlab').textContent=d===1?'Tag':'Tage';
+    $('hms').textContent=Math.floor(ms%DAY/HR)+' Std '+pad(Math.floor(ms%HR/MIN))+' Min '+pad(Math.floor(ms%MIN/1000))+' Sek';
+    $('stage').textContent=stage(ms/DAY);
+    const dd=ms/DAY,next=MILES.find(m=>m>dd)||Math.ceil((dd+1)/365)*365,prev=MILES.filter(m=>m<=dd).pop()||0;
+    $('nextLab').textContent=MLAB[next]||next+' Tage';
+    $('nextBar').style.width=Math.min(100,(dd-prev)/(next-prev)*100).toFixed(2)+'%';
+    $('nextLeft').textContent='noch '+dur(next*DAY-ms);
+    const key=dd<1?'h'+Math.floor(dd*24):'d'+d;
+    if(key!==sceneKey)render();
+  }else if(ready){
+    $('days').textContent='0';$('dlab').textContent='Tage';$('stage').textContent='Samenkorn';$('hms').textContent='Bereit, wenn du es bist.';
+  }
+  if(vstate(now)==='locked')$('vLeft').textContent='noch '+dur(M.vault.until-now);
+  else if(M.vault&&M.vault.until&&$('vLocked').hidden===false)renderProt(now);
+  waveTick(now);
+}
+
+/* toast & dialogs */
+let tt;
+function toast(msg,undo){const t=$('toast');$('toastMsg').textContent=msg;const u=$('toastUndo');u.hidden=!undo;u.onclick=()=>{t.hidden=true;if(undo)undo()};t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>{t.hidden=true},undo?7000:5000)}
+function show(id){const d=$(id);if(typeof d.showModal==='function'){try{d.showModal();return}catch(e){}}d.setAttribute('open','')}
+function hide(id){const d=$(id);if(typeof d.close==='function')d.close();else d.removeAttribute('open')}
+document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>hide(b.closest('dialog').id)));
+function chipsInit(id){const el=$(id);el.innerHTML=TRIG.map(t=>`<button type="button" class="chip" aria-pressed="false">${esc(t)}</button>`).join('');el.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const on=b.getAttribute('aria-pressed')!=='true';el.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed',String(on))})}
+function chipVal(id){const b=$(id).querySelector('.chip[aria-pressed="true"]');return b?b.textContent:''}
+function chipReset(id){$(id).querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed','false'))}
+chipsInit('relTrig');chipsInit('urgeTrig');
+
+/* routing */
+const VIEWS=['heute','sos','verlauf','schutz'];
+function route(){
+  const h=location.hash.slice(1),v=VIEWS.includes(h)?h:'heute';
+  VIEWS.forEach(x=>{$('v-'+x).hidden=x!==v});
+  document.querySelectorAll('.tabs a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  window.scrollTo(0,0);
+}
+addEventListener('hashchange',route);
+
+/* home events */
+$('onb').addEventListener('submit',e=>{e.preventDefault();let at=fromInput($('onbAt').value);const now=Date.now();if(isNaN(at))at=now;if(at>now+MIN){$('onbErr').textContent='Der Zeitpunkt liegt in der Zukunft.';return}$('onbErr').textContent='';saveMain({since:at})});
+$('fReason').addEventListener('submit',e=>{e.preventDefault();const v=$('reasonIn').value.trim();if(!v)return;saveMain({reasons:M.reasons.concat(v.slice(0,140))});$('reasonIn').value=''});
+$('reasons').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;const i=+b.dataset.i,old=M.reasons.slice();saveMain({reasons:M.reasons.filter((_,j)=>j!==i)});toast('Grund gelöscht.',()=>saveMain({reasons:old}))});
+$('bSince').addEventListener('click',()=>{$('sinceAt').value=toInput(M.since!=null?M.since:Date.now());$('sinceErr').textContent='';show('dSince')});
+$('fSince').addEventListener('submit',e=>{e.preventDefault();const at=fromInput($('sinceAt').value);if(isNaN(at)){$('sinceErr').textContent='Bitte Datum und Uhrzeit wählen.';return}if(at>Date.now()+MIN){$('sinceErr').textContent='Der Zeitpunkt liegt in der Zukunft.';return}hide('dSince');saveMain({since:at});toast('Startzeitpunkt gespeichert.')});
+
+function openRel(){$('relAt').value=toInput(Date.now());$('relNote').value='';$('relErr').textContent='';chipReset('relTrig');show('dRel')}
+$('bRel').addEventListener('click',openRel);$('bRel2').addEventListener('click',openRel);
+$('fRel').addEventListener('submit',e=>{
+  e.preventDefault();const now=Date.now();let at=fromInput($('relAt').value);if(isNaN(at))at=now;
+  if(at>now+MIN){$('relErr').textContent='Der Zeitpunkt liegt in der Zukunft.';return}
+  const prev=M.since!=null?curStart():null;
+  hide('dRel');
+  if(M.since==null)saveMain({since:at});
+  addEntry({type:'r',at,trig:chipVal('relTrig'),note:$('relNote').value.trim().slice(0,500)});
+  if(prev!=null&&at>prev){const[n,u]=short(at-prev);toast(`Eingetragen. ${n} ${u} hast du davor geschafft, die nimmt dir keiner. Der Zähler startet neu.`)}else toast('Eingetragen.');
+  location.hash='#heute';
+});
+function openUrge(){$('urgeLvl').value=3;$('urgeOut').textContent='3';$('urgeNote').value='';chipReset('urgeTrig');show('dUrge')}
+$('bWon').addEventListener('click',openUrge);
+$('urgeLvl').addEventListener('input',()=>{$('urgeOut').textContent=$('urgeLvl').value});
+$('fUrge').addEventListener('submit',e=>{e.preventDefault();hide('dUrge');addEntry({type:'u',at:Date.now(),lvl:+$('urgeLvl').value,trig:chipVal('urgeTrig'),note:$('urgeNote').value.trim().slice(0,500)});const n=L.filter(x=>x.type==='u').length;toast(`Stark. Das war Mal Nummer ${n}.`);wEnd=0;try{localStorage.removeItem(WK)}catch(_){};waveTick(Date.now())});
+
+/* sos */
+$('acts').addEventListener('click',e=>{const b=e.target.closest('.act');if(b)b.setAttribute('aria-pressed',String(b.getAttribute('aria-pressed')!=='true'))});
+let bOn=false,bT=null;
+const PH=[['Einatmen',4,'in'],['Halten',2,'hold'],['Ausatmen',6,'out']];
+function breathStop(done){bOn=false;clearTimeout(bT);const o=$('orb');o.className='orb';o.style.transitionDuration='';$('bBreath').textContent=done?'Nochmal':'Atemübung starten';$('bPhase').textContent=done?'Gut gemacht.':'Bereit?';$('bSub').textContent=done?'Wie stark ist der Drang jetzt?':'8 Atemzüge, etwa 1½ Minuten'}
+function breathStart(){bOn=true;$('bBreath').textContent='Stoppen';let cyc=0,ph=0;
+  const step=()=>{if(!bOn)return;if(ph===0)cyc++;if(cyc>8){breathStop(true);return}
+    const[n,s,c]=PH[ph];$('bPhase').textContent=n;$('bSub').textContent=`Atemzug ${cyc} von 8`;const o=$('orb');o.style.transitionDuration=s+'s';o.className='orb '+c;ph=(ph+1)%3;bT=setTimeout(step,s*1000)};
+  step()}
+$('bBreath').addEventListener('click',()=>{if(bOn)breathStop(false);else breathStart()});
+$('bWave').addEventListener('click',()=>{const now=Date.now();wEnd=wEnd>now?0:now+15*MIN;try{localStorage.setItem(WK,String(wEnd))}catch(e){}waveTick(now)});
+function waveTick(now){
+  const left=wEnd-now;
+  if(!wEnd||left<-HR){$('wTime').textContent='15:00';$('wMsg').textContent='Starte den Timer und mach in der Zeit etwas anderes. Oft ist die Welle danach schon deutlich kleiner.';$('bWave').textContent='15-Minuten-Timer starten';return}
+  if(left<=0){$('wTime').textContent='0:00';$('wMsg').textContent='Geschafft, die Welle ist durch. Trag deinen Sieg unten ein.';$('bWave').textContent='Nochmal 15 Minuten';return}
+  $('wTime').textContent=Math.floor(left/MIN)+':'+pad(Math.floor(left%MIN/1000));
+  $('wMsg').textContent=left>10*MIN?'Gerade ist es vielleicht am stärksten. So bleibt es nicht.':left>5*MIN?'Halbzeit. Merkst du, wie es sich verändert?':'Fast geschafft. Bleib dran.';
+  $('bWave').textContent='Timer abbrechen';
+}
+
+/* history */
+$('log').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(b)delEntry(b.dataset.del)});
+$('bCopy').addEventListener('click',async()=>{
+  try{await navigator.clipboard.writeText(JSON.stringify(backupData()));toast('Sicherung kopiert. Füge sie z. B. in eine Notiz ein.')}catch(err){toast('Kopieren ist hier leider nicht möglich.')}
+});
+
+/* protection */
+$('devI').addEventListener('click',()=>{dev='iphone';renderProt(Date.now())});
+$('devP').addEventListener('click',()=>{dev='ipad';renderProt(Date.now())});
+$('steps').addEventListener('change',e=>{const s=e.target.dataset&&e.target.dataset.s;if(!s)return;const ch=JSON.parse(JSON.stringify(M.checks||{}));ch[dev]=ch[dev]||{};ch[dev][s]=e.target.checked;saveMain({checks:ch})});
+function genCode(){const a=new Uint32Array(1);let c;do{crypto.getRandomValues(a);c=String(a[0]%10000).padStart(4,'0')}while(/^(\d)\1{3}$/.test(c)||'01234567890'.includes(c)||'09876543210'.includes(c)||/^(19|20)\d\d$/.test(c));return c}
+$('vMake').addEventListener('click',()=>{$('vDone').checked=false;$('vLock').disabled=true;saveMain({vault:{code:genCode(),until:null,made:Date.now()}})});
+$('vNew').addEventListener('click',()=>{if(M.vault&&M.vault.until)return;$('vDone').checked=false;$('vLock').disabled=true;saveMain({vault:{code:genCode(),until:null,made:Date.now()}});toast('Neuer Code erzeugt.')});
+$('vDone').addEventListener('change',()=>{$('vLock').disabled=!$('vDone').checked});
+function vDays(){const r=document.querySelector('input[name=vDur]:checked');return r?+r.value:30}
+$('vLock').addEventListener('click',()=>{const until=Date.now()+vDays()*DAY;$('dVaultTxt').textContent='Bis '+fLong(until)+' zeigt dir diese App den Code nicht mehr.';show('dVault')});
+$('vLockGo').addEventListener('click',()=>{if(!M.vault)return;hide('dVault');saveMain({vault:Object.assign({},M.vault,{until:Date.now()+vDays()*DAY})});toast('Tresor verschlossen. Gut gemacht.')});
+$('vMore').addEventListener('click',()=>{if(!M.vault||!M.vault.until)return;saveMain({vault:Object.assign({},M.vault,{until:M.vault.until+30*DAY})});toast('Um 30 Tage verlängert.')});
+$('vShow').addEventListener('click',()=>{reveal=true;renderProt(Date.now())});
+$('vAgain').addEventListener('click',()=>{if(!M.vault)return;$('vDone').checked=true;$('vLock').disabled=false;saveMain({vault:Object.assign({},M.vault,{until:null})})});
+$('vClear').addEventListener('click',()=>{const old=M.vault;saveMain({vault:null});toast('Tresor geleert.',()=>saveMain({vault:old}))});
+
+/* backup */
+function backupData(){
+  const m=JSON.parse(JSON.stringify(M));
+  return{app:'klarer-kopf',v:1,saved:Date.now(),M:{since:m.since,reasons:m.reasons,checks:m.checks},L:JSON.parse(JSON.stringify(L))};
+}
+function applyBackup(txt){
+  let o;try{o=JSON.parse(txt)}catch(e){return'Das ist keine gültige Sicherung.'}
+  if(!o||o.app!=='klarer-kopf'||!o.M||!Array.isArray(o.L))return'Das ist keine Sicherung von Klarer Kopf.';
+  const prev={M:JSON.parse(JSON.stringify(M)),L:L.slice()},vault=M.vault;
+  setM(Object.assign({},o.M,{vault}));
+  L=o.L.filter(e=>e&&typeof e.at==='number'&&(e.type==='r'||e.type==='u')).map(e=>({id:String(e.id||newId()),type:e.type,at:e.at,trig:typeof e.trig==='string'?e.trig.slice(0,40):'',note:typeof e.note==='string'?e.note.slice(0,500):'',lvl:typeof e.lvl==='number'?e.lvl:undefined}));
+  lsSave();render();
+  toast('Sicherung geladen.',()=>{M=prev.M;L=prev.L;lsSave();render()});
+  return'';
+}
+$('bSave').addEventListener('click',()=>{
+  const d=new Date(),name='klarer-kopf-sicherung-'+d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'.json';
+  try{
+    const url=URL.createObjectURL(new Blob([JSON.stringify(backupData())],{type:'application/json'}));
+    const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),5000);
+    toast('Sicherung gespeichert. Du findest sie in der Dateien-App unter „Downloads".');
+  }catch(e){toast('Speichern ging nicht. Nimm „Als Text kopieren".')}
+});
+$('bLoad').addEventListener('click',()=>{$('impText').value='';$('impErr').textContent='';show('dImport')});
+$('impFile').addEventListener('change',()=>{const f=$('impFile').files&&$('impFile').files[0];if(!f)return;f.text().then(t=>{$('impText').value=t;$('impErr').textContent=''}).catch(()=>{$('impErr').textContent='Die Datei konnte nicht gelesen werden.'});$('impFile').value=''});
+$('fImport').addEventListener('submit',e=>{e.preventDefault();const err=applyBackup($('impText').value.trim());if(err){$('impErr').textContent=err;return}hide('dImport')});
+
+/* storage: nur auf diesem Gerät */
+function goLocal(){
+  mode='local';
+  const o=lsLoad();
+  if(o){setM(o.M);L=Array.isArray(o.L)?o.L.filter(e=>e&&typeof e.at==='number'):[]}else{M=blank();L=[]}
+  ready=true;
+  render();
+}
+addEventListener('storage',e=>{if(e.key===LSK)goLocal()});
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+$('onbAt').value=toInput(Date.now());
+route();
+goLocal();
+setInterval(tick,1000);
+}
+</script>
+</body>
+</html>
